@@ -2,13 +2,26 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="Obsidian Web — Websites and web applications, built with precision." />
-  <title>Obsidian Web</title>
-  <link rel="stylesheet" href="styles.css" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="description" content="Obsidian Web — custom websites, catalogs with WhatsApp ordering and web apps for small businesses. Fast, mobile-first and built with precision." />
+  <meta name="theme-color" content="#0a0a0a" />
+  <meta name="color-scheme" content="dark" />
+  <meta name="format-detection" content="telephone=no" />
+  <title>Obsidian Web — Websites &amp; Web Apps, Built with Precision</title>
+
+  <!-- Link previews (WhatsApp, Instagram, etc.) -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Obsidian Web" />
+  <meta property="og:title" content="Obsidian Web — Websites &amp; Web Apps" />
+  <meta property="og:description" content="Custom websites, WhatsApp catalog stores and web apps. Plans from ₹2,500." />
+
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png" />
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
+
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;600&family=Inter:wght@300;400;500&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
 
@@ -16,11 +29,11 @@
   <header class="site-header" id="top">
     <nav class="nav container" aria-label="Main navigation">
       <a href="#top" class="nav-logo" aria-label="Obsidian Web — back to top">
-        <img class="nav-icon" src="assets/logo.jpeg" alt="Obsidian Web logo" width="32" height="32" />
+        <img class="nav-icon" src="assets/logo-mark-64.jpg" alt="" width="32" height="32" />
         <span class="nav-wordmark">OBSIDIAN WEB</span>
       </a>
 
-      <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation" aria-expanded="false">
+      <button class="nav-toggle" id="navToggle" type="button" aria-label="Open menu" aria-controls="navLinks" aria-expanded="false">
         <span></span><span></span><span></span>
       </button>
 
@@ -70,14 +83,23 @@
       <div class="hero-content container">
         <!-- Logo mark from assets -->
         <div class="hero-mark">
-          <img src="assets/logo.jpeg" alt="Obsidian Web" class="hero-logo-img" />
+          <img src="assets/logo-mark-256.jpg" alt="Obsidian Web crystal mark" class="hero-logo-img" width="130" height="130" fetchpriority="high" />
         </div>
 
         <p class="hero-est">EST. 2026</p>
         <h1 class="hero-wordmark">OBSIDIAN WEB</h1>
         <p class="hero-tagline">Websites and web applications,<br>built with precision.</p>
-        <a href="#contact" class="btn btn-primary">Start a Project</a>
+        <div class="hero-actions">
+          <a href="#contact" class="btn btn-primary btn-solid">Start a Project</a>
+          <a href="#pricing" class="btn btn-ghost">View Pricing</a>
+        </div>
+        <ul class="hero-points" role="list">
+          <li>Mobile-first</li>
+          <li>Fast on any network</li>
+          <li>From ₹2,500</li>
+        </ul>
       </div>
+      <a href="#pricing" class="hero-scroll" aria-label="Scroll to pricing"><span></span></a>
     </section>
 
     <!-- ─── PRICING ──────────────────────────────────────────────────────── -->
@@ -125,7 +147,7 @@
               <li>Mobile-optimised shopping flow</li>
               <li>Custom branding &amp; domain ready</li>
             </ul>
-            <a href="#contact" class="btn btn-primary pricing-cta">Get Started</a>
+            <a href="#contact" class="btn btn-primary btn-solid pricing-cta">Get Started</a>
           </article>
 
           <!-- ── Card 3: Catalog + Live Database ── -->
@@ -381,14 +403,17 @@
         </div>
         <p class="contact-sub">Ready to start your project? Reach out — we'd love to hear what you're building.</p>
         <div class="contact-links">
-          <a href="mailto:obsidianwebofficial@gmail.com" class="btn btn-primary">obsidianwebofficial@gmail.com</a>
+          <a href="mailto:obsidianwebofficial@gmail.com" class="btn btn-primary btn-solid contact-email">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+            <span>obsidianwebofficial@gmail.com</span>
+          </a>
           <a href="https://instagram.com/obsidianwebofficial" class="contact-instagram" target="_blank" rel="noopener noreferrer" aria-label="Follow Obsidian Web on Instagram">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <rect x="2" y="2" width="20" height="20" rx="5" ry="5"/>
               <path d="M16 11.37A4 4 0 1112.63 8 4 4 0 0116 11.37z"/>
               <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/>
             </svg>
-            @obsidianwebofficial
+            <span>@obsidianwebofficial</span>
           </a>
         </div>
       </div>
@@ -401,7 +426,7 @@
     <div class="container footer-inner">
 
       <div class="footer-brand">
-        <img src="assets/logo.jpeg" alt="Obsidian Web logo" class="footer-logo-img" width="22" height="22" />
+        <img src="assets/logo-mark-64.jpg" alt="" class="footer-logo-img" width="24" height="24" loading="lazy" />
         <span>OBSIDIAN WEB</span>
       </div>
 

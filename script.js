@@ -25,28 +25,27 @@
 
   /* ── 2. Mobile nav toggle ──────────────────────────────── */
   if (navToggle && navLinks) {
-    navToggle.addEventListener('click', function () {
-      const isOpen = navLinks.classList.toggle('open');
-      navToggle.setAttribute('aria-expanded', String(isOpen));
+    var setMenu = function (open) {
+      navLinks.classList.toggle('open', open);
+      navToggle.setAttribute('aria-expanded', String(open));
+      navToggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
       // Prevent body scroll when menu is open
-      document.body.style.overflow = isOpen ? 'hidden' : '';
+      document.body.style.overflow = open ? 'hidden' : '';
+    };
+
+    navToggle.addEventListener('click', function () {
+      setMenu(!navLinks.classList.contains('open'));
     });
 
     // Close menu when a nav link is clicked
     navLinks.querySelectorAll('a').forEach(function (link) {
-      link.addEventListener('click', function () {
-        navLinks.classList.remove('open');
-        navToggle.setAttribute('aria-expanded', 'false');
-        document.body.style.overflow = '';
-      });
+      link.addEventListener('click', function () { setMenu(false); });
     });
 
     // Close menu on Escape key
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Escape' && navLinks.classList.contains('open')) {
-        navLinks.classList.remove('open');
-        navToggle.setAttribute('aria-expanded', 'false');
-        document.body.style.overflow = '';
+        setMenu(false);
         navToggle.focus();
       }
     });
@@ -58,12 +57,24 @@
         !navLinks.contains(e.target) &&
         !navToggle.contains(e.target)
       ) {
-        navLinks.classList.remove('open');
-        navToggle.setAttribute('aria-expanded', 'false');
-        document.body.style.overflow = '';
+        setMenu(false);
       }
     });
+
+    // Close menu when rotating / resizing up to the desktop layout
+    var desktopMq = window.matchMedia('(min-width: 769px)');
+    var onDesktop = function (e) { if (e.matches) setMenu(false); };
+    if (desktopMq.addEventListener) desktopMq.addEventListener('change', onDesktop);
+    else if (desktopMq.addListener) desktopMq.addListener(onDesktop);
   }
+
+  /* ── Device / preference hints ─────────────────────────── */
+  var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var conn = navigator.connection || {};
+  var saveData = !!conn.saveData || /(^|-)2g$/.test(conn.effectiveType || '');
+  var lowEnd = (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4) ||
+               (navigator.deviceMemory && navigator.deviceMemory <= 2);
+  var coarse = window.matchMedia('(pointer: coarse)').matches;
 
   /* ── 3. Smooth scroll for anchor links ─────────────────── */
   // Native CSS smooth-scroll handles most cases; this JS layer
@@ -81,7 +92,7 @@
       const navHeight = header ? header.offsetHeight : 0;
       const top = target.getBoundingClientRect().top + window.scrollY - navHeight;
 
-      window.scrollTo({ top, behavior: 'smooth' });
+      window.scrollTo({ top: top, behavior: reduceMotion ? 'auto' : 'smooth' });
 
       // Update URL hash without jumping
       if (history.pushState) {
@@ -160,7 +171,7 @@
       },
       {
         threshold: 0.35,
-        rootMargin: '-68px 0px 0px 0px',
+        rootMargin: '-' + (header ? header.offsetHeight : 68) + 'px 0px 0px 0px',
       }
     );
 
@@ -216,6 +227,15 @@
 
   function setupCanvas(canvas, section, pattern, R, G, B) {
     var ctx    = canvas.getContext('2d');
+    var staticLayer = document.createElement('canvas'); // pre-rendered grid
+    var sctx   = staticLayer.getContext('2d');
+    var cols   = 0;        // hex nodes per row (for neighbour lookup)
+    var lastW  = 0, lastH = 0;
+    // Animate only when it is cheap: still frame for reduced motion / data saver,
+    // ~30 fps on phones and low-end CPUs, full rate on desktop.
+    var animate = !reduceMotion && !saveData;
+    var frameGap = (coarse || lowEnd) ? 33 : 0;
+    var lastFrame = 0;
     var nodes  = [];       // for floating-dot network on hex
     var lines  = [];       // animated diagonal lines for triangles
     var raf    = null;
@@ -223,10 +243,46 @@
 
     // ── Size canvas to section ────────────────────────────
     function resize() {
-      canvas.width  = section.offsetWidth;
-      canvas.height = section.offsetHeight;
+      var w = section.offsetWidth, h = section.offsetHeight;
+      // Mobile browsers fire resize when the URL bar hides; skip if size is unchanged
+      if (w === lastW && h === lastH) return;
+      lastW = w; lastH = h;
+      canvas.width  = staticLayer.width  = w;
+      canvas.height = staticLayer.height = h;
       if (pattern === 'hexgrid')   buildHexNodes();
       if (pattern === 'triangles') buildTriLines();
+      buildStatic();
+      if (!animate || !visible) draw(true);
+    }
+
+    // Static grid lines are drawn once per resize, not every frame
+    function buildStatic() {
+      sctx.clearRect(0, 0, staticLayer.width, staticLayer.height);
+      if (pattern === 'hexgrid') {
+        sctx.strokeStyle = 'rgba(' + R + ',' + G + ',' + B + ', 0.13)';
+        sctx.lineWidth   = 1.0;
+        sctx.beginPath();
+        nodes.forEach(function (n) { addHex(sctx, n.bx, n.by, 38); });
+        sctx.stroke();
+      }
+      if (pattern === 'triangles') {
+        var cell = 70;
+        var tc = Math.ceil(staticLayer.width  / cell) + 1;
+        var tr = Math.ceil(staticLayer.height / cell) + 1;
+        sctx.lineWidth   = 0.9;
+        sctx.strokeStyle = 'rgba(' + R + ',' + G + ',' + B + ', 0.11)';
+        sctx.beginPath();
+        for (var r = 0; r <= tr; r++) {          // horizontals
+          sctx.moveTo(0, r * cell); sctx.lineTo(tc * cell, r * cell);
+        }
+        for (var c = 0; c <= tc; c++) {          // verticals
+          sctx.moveTo(c * cell, 0); sctx.lineTo(c * cell, tr * cell);
+        }
+        for (var k = -tr; k <= tc; k++) {        // diagonals
+          sctx.moveTo(k * cell, 0); sctx.lineTo((k + tr) * cell, tr * cell);
+        }
+        sctx.stroke();
+      }
     }
 
     // ── Hex-grid: static hex tessellation + floating nodes ─
@@ -235,11 +291,11 @@
       var size  = 38;          // hex radius
       var col   = size * 2;
       var row   = size * Math.sqrt(3);
-      var cols  = Math.ceil(canvas.width  / col)  + 2;
+      cols      = Math.ceil(canvas.width  / col)  + 3;
       var rows  = Math.ceil(canvas.height / row)  + 2;
 
       for (var r = -1; r < rows; r++) {
-        for (var c = -1; c < cols; c++) {
+        for (var c = -1; c < cols - 1; c++) {
           var x = c * col + (r % 2 === 0 ? 0 : col / 2);
           var y = r * row;
           nodes.push({
@@ -253,8 +309,7 @@
       }
     }
 
-    function drawHex(ctx, cx, cy, size) {
-      ctx.beginPath();
+    function addHex(ctx, cx, cy, size) {
       for (var i = 0; i < 6; i++) {
         var angle = (Math.PI / 180) * (60 * i - 30);
         var px = cx + size * Math.cos(angle);
@@ -283,19 +338,17 @@
     // ── Draw ──────────────────────────────────────────────
     var tick = 0;
 
-    function draw() {
+    function draw(now) {
+      var once = now === true;
+      if (!once && visible && animate) raf = requestAnimationFrame(draw);
+      if (!once && frameGap && now - lastFrame < frameGap) return;
+      if (!once) lastFrame = now;
+
       ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(staticLayer, 0, 0);
       tick++;
 
       if (pattern === 'hexgrid') {
-        // Static hex grid
-        ctx.strokeStyle = 'rgba(' + R + ',' + G + ',' + B + ', 0.13)';
-        ctx.lineWidth   = 1.0;
-        nodes.forEach(function (n) {
-          drawHex(ctx, n.bx, n.by, 38);
-          ctx.stroke();
-        });
-
         // Drifting nodes + connection lines
         nodes.forEach(function (n) {
           n.x += n.vx;
@@ -305,10 +358,11 @@
           n.vy += (n.by - n.y) * 0.0004;
         });
 
-        // Connect close node pairs
+        // Connect close node pairs (only nearby nodes: same and next row)
         ctx.lineWidth = 0.7;
         for (var i = 0; i < nodes.length; i++) {
-          for (var j = i + 1; j < nodes.length; j++) {
+          var jEnd = Math.min(nodes.length, i + cols + 2);
+          for (var j = i + 1; j < jEnd; j++) {
             var dx = nodes[i].x - nodes[j].x;
             var dy = nodes[i].y - nodes[j].y;
             var d  = Math.sqrt(dx * dx + dy * dy);
@@ -334,35 +388,6 @@
       }
 
       if (pattern === 'triangles') {
-        // Background triangle grid (static)
-        var cell = 70;
-        var cols = Math.ceil(canvas.width  / cell) + 1;
-        var rows = Math.ceil(canvas.height / cell) + 1;
-
-        ctx.lineWidth   = 0.9;
-        ctx.strokeStyle = 'rgba(' + R + ',' + G + ',' + B + ', 0.11)';
-
-        for (var r = -1; r < rows; r++) {
-          for (var c = -1; c < cols; c++) {
-            var x0 = c * cell;
-            var y0 = r * cell;
-            // Down-right triangle
-            ctx.beginPath();
-            ctx.moveTo(x0,        y0);
-            ctx.lineTo(x0 + cell, y0);
-            ctx.lineTo(x0 + cell, y0 + cell);
-            ctx.closePath();
-            ctx.stroke();
-            // Up-left triangle
-            ctx.beginPath();
-            ctx.moveTo(x0,        y0);
-            ctx.lineTo(x0,        y0 + cell);
-            ctx.lineTo(x0 + cell, y0 + cell);
-            ctx.closePath();
-            ctx.stroke();
-          }
-        }
-
         // Animated drifting lines
         lines.forEach(function (ln) {
           ln.x += Math.cos(ln.angle) * ln.speed;
@@ -393,10 +418,6 @@
           ctx.stroke();
         });
       }
-
-      if (visible) {
-        raf = requestAnimationFrame(draw);
-      }
     }
 
     // ── IntersectionObserver — only animate when visible ──
@@ -405,7 +426,7 @@
         entries.forEach(function (entry) {
           if (entry.isIntersecting) {
             visible = true;
-            if (!raf) raf = requestAnimationFrame(draw);
+            if (animate && !raf) raf = requestAnimationFrame(draw);
           } else {
             visible = false;
             if (raf) { cancelAnimationFrame(raf); raf = null; }
@@ -416,17 +437,21 @@
     } else {
       // Fallback: always run
       visible = true;
-      raf = requestAnimationFrame(draw);
+      if (animate) raf = requestAnimationFrame(draw);
     }
 
     // ── Resize ────────────────────────────────────────────
+    // Section height can change after web fonts load or on rotation
     var resizeTimer;
-    window.addEventListener('resize', function () {
+    function queueResize() {
       clearTimeout(resizeTimer);
-      resizeTimer = setTimeout(function () {
-        resize();
-      }, 150);
-    });
+      resizeTimer = setTimeout(resize, 150);
+    }
+    if ('ResizeObserver' in window) {
+      new ResizeObserver(queueResize).observe(section);
+    } else {
+      window.addEventListener('resize', queueResize);
+    }
 
     resize();
   }
