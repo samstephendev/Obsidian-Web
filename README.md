@@ -20,7 +20,8 @@ Obsidian Web is a single-page marketing site for a website and web application d
 - **Why Obsidian Web** — key differentiators at a glance
 - **Portfolio grid** — showcase of past or placeholder project work
 - **Contact & social** — direct links to Instagram and email
-- **Fully responsive** — mobile-first layout with smooth-scroll navigation
+- **Fully responsive** — tested from 320px budget phones to tablets and desktop, with 44px touch targets, notch-safe spacing and a full-screen mobile menu
+- **Light on low-end phones** — background animation runs at a lower frame rate on phones, and stays still for data-saver and reduced-motion users
 - **Dark/light aware** — respects system theme preferences where applicable
 
 ## Tech Stack
@@ -56,13 +57,14 @@ npm run dev
 ```
 obsidian-web/
 ├── index.html
+├── styles.css
+├── script.js
 ├── /assets
-│   ├── /icons
-│   └── /images
-├── /styles
-│   └── main.css
-├── /scripts
-│   └── main.js
+│   ├── logo.jpeg            # full logo
+│   ├── logo-mark-64.jpg     # nav & footer mark
+│   ├── logo-mark-256.jpg    # hero mark
+│   ├── favicon-32.png
+│   └── apple-touch-icon.png
 └── README.md
 ```
 
@@ -70,9 +72,9 @@ obsidian-web/
 
 | Element        | Location                          |
 |----------------|------------------------------------|
-| Colors/theme   | `styles/main.css` (`:root` variables) |
+| Colors/theme   | `styles.css` (`:root` variables) |
 | Copy/content   | `index.html`                      |
-| Logo/icon      | `assets/icons/`                   |
+| Logo/icon      | `assets/`                         |
 | Social links   | Footer section in `index.html`    |
 
 ## Deployment
