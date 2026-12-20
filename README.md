@@ -11,18 +11,19 @@
 
 ## About
 
-Obsidian Web is a single-page marketing site for a website and web application development service. The design follows a dark, minimalist, premium aesthetic — pure black backgrounds, muted lavender-gray accents, and a geometric crystal logo mark — built to reflect precision, craft, and modern engineering.
+Obsidian Web is a single-page marketing site for a website and web application development service. The design follows a dark, minimalist, premium aesthetic — near-black backgrounds, lavender gradient accents and soft glows, and a geometric crystal logo mark — built to reflect precision, craft, and modern engineering.
 
 ## Features
 
-- **Hero section** — brand mark, wordmark, and value proposition with a clear call-to-action
+- **Hero section** — glowing headline, value proposition, call-to-action and browser mockup
+- **Process** — four-step Discover → Design → Build → Launch overview
 - **Services overview** — Website Design, Web App Development, E-commerce, and Maintenance/Support
 - **Why Obsidian Web** — key differentiators at a glance
 - **Portfolio grid** — showcase of past or placeholder project work
 - **Contact & social** — direct links to Instagram and email
 - **Fully responsive** — tested from 320px budget phones to tablets and desktop, with 44px touch targets, notch-safe spacing and a full-screen mobile menu
 - **Light on low-end phones** — background animation runs at a lower frame rate on phones, and stays still for data-saver and reduced-motion users
-- **Dark/light aware** — respects system theme preferences where applicable
+- **Dark theme** — obsidian black with a lavender crystal glow, cursor-follow card highlights and scroll reveals
 
 ## Tech Stack
 
