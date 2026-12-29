@@ -19,7 +19,7 @@ Obsidian Web is a single-page marketing site for a website and web application d
 - **Process** — four-step Discover → Design → Build → Launch overview
 - **Services overview** — Website Design, Web App Development, E-commerce, and Maintenance/Support
 - **Why Obsidian Web** — key differentiators at a glance
-- **Portfolio grid** — showcase of past or placeholder project work
+- **Portfolio grid** — screenshots of recent projects, linked to the live sites
 - **Contact & social** — direct links to Instagram and email
 - **Fully responsive** — tested from 320px budget phones to tablets and desktop, with 44px touch targets, notch-safe spacing and a full-screen mobile menu
 - **Light on low-end phones** — background animation runs at a lower frame rate on phones, and stays still for data-saver and reduced-motion users
@@ -65,7 +65,8 @@ obsidian-web/
 │   ├── logo-mark-64.jpg     # nav & footer mark
 │   ├── logo-mark-256.jpg    # hero mark
 │   ├── favicon-32.png
-│   └── apple-touch-icon.png
+│   ├── apple-touch-icon.png
+│   └── /work                # project screenshots
 └── README.md
 ```
 
